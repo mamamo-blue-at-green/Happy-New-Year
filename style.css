@@ -1,0 +1,49 @@
+@font-face{font-family:PS;src:url(assets/fonts/press-start-2p-latin-400-normal.woff2)}
+@font-face{font-family:Nu;src:url(assets/fonts/nunito-latin-400-normal.woff2)}
+:root{--ink:#43344f;--cream:#fff4df;--rose:#f0b4c4;
+  --top:env(safe-area-inset-top,0px);--bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none;background:#1d1a33;color:var(--ink);font:18px/1.65 Nu,"Trebuchet MS",sans-serif}
+#stage{position:relative;max-width:480px;height:100vh;height:100dvh;margin:auto;overflow:hidden}
+canvas{display:block;width:100%;height:100%;image-rendering:pixelated;touch-action:none}
+#ui{position:absolute;inset:0}
+h1,h2,h3,.btn,.tag,#toast{font-family:PS,monospace;font-weight:400}
+button{color:var(--ink);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+.btn{font-size:11px;line-height:1.7;background:var(--rose);border:4px solid var(--ink);box-shadow:0 5px var(--ink);padding:14px 16px;min-height:52px}
+.btn:active{transform:translateY(4px);box-shadow:0 1px var(--ink)}
+.tag{display:inline-block;font-size:9px;line-height:1.6;background:var(--cream);border:3px solid var(--ink);box-shadow:0 3px var(--ink);padding:6px 8px;white-space:nowrap}
+.spot{position:absolute;transform:translate(-50%,-50%);background:none;border:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
+.spot:active .tag{transform:translateY(3px);box-shadow:none}
+.spot .label{font:13px/1.3 Nu,"Trebuchet MS",sans-serif;background:var(--cream);border:2px solid var(--ink);border-radius:4px;padding:3px 7px;max-width:100%}
+button:focus-visible,#scroll:focus-visible{outline:4px dashed #6f8fd8;outline-offset:3px}
+.center{position:absolute;left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;padding:0 18px}
+.top{top:calc(var(--top) + 8%)}.low{bottom:calc(var(--bottom) + 5%)}
+.head{position:absolute;left:12px;right:12px;top:calc(var(--top) + 64px);text-align:center}
+.head h3{font-size:12px;line-height:1.8}.head p{font-size:15px}
+.light{color:var(--cream);text-shadow:0 2px #1d1a33,0 0 10px #1d1a33}
+.back{position:absolute;left:12px;top:calc(var(--top) + 10px);font-size:9px;min-height:44px;padding:10px;z-index:2}
+h1{font-size:23px;line-height:1.7}
+.hi{font-size:26px;font-weight:bold;animation:pop .7s 1s both}
+.fade{animation:in .6s both}
+#hud{position:absolute;left:50%;transform:translateX(-50%);top:calc(var(--top) + 10px);white-space:nowrap}
+#toast{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--bottom) + 14px);width:min(92%,340px);text-align:center;font-size:9px;line-height:1.7;background:var(--cream);border:3px solid var(--ink);padding:8px;opacity:0;transition:opacity .4s;pointer-events:none}
+#wipe{position:absolute;inset:0;background:#1d1a33;opacity:0;pointer-events:none;transition:opacity .25s}
+#wipe.on{opacity:1;pointer-events:auto}
+dialog{margin:auto;width:min(calc(100% - 32px),430px);max-height:calc(100vh - var(--top) - var(--bottom) - 44px);max-height:calc(100dvh - var(--top) - var(--bottom) - 44px);padding:50px 6px 8px;background:var(--cream);color:var(--ink);border:4px solid var(--ink);box-shadow:0 0 0 5px var(--rose),0 0 0 9px var(--ink);overflow:visible}
+dialog[open]{display:flex;flex-direction:column;animation:rise .4s}
+dialog::before{content:"";position:absolute;top:-16px;left:50%;width:96px;height:24px;margin-left:-48px;background:#c6a3e8cc;transform:rotate(-3deg)}
+dialog::backdrop{background:#1d1a3399}
+#scroll{overflow:auto;min-height:0;padding:0 14px 16px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#ct{font-size:13px;line-height:1.8;margin-bottom:14px;text-align:center}
+#body{white-space:pre-line;overflow-wrap:break-word;margin-bottom:18px}
+#next{display:block;margin:0 auto 6px}
+#x{position:absolute;right:4px;top:3px;width:46px;height:44px;font-size:22px;background:none;border:0}
+@keyframes in{from{opacity:0}}
+@keyframes rise{from{opacity:0;transform:translateY(30px)}}
+@keyframes pop{0%{opacity:0;transform:translateY(14px)}70%{transform:translateY(-6px)}100%{opacity:1}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* the final letter: smaller card so the lanterns show around it */
+#card.quiet{width:min(calc(100% - 46px),420px);max-height:calc(100vh - var(--top) - var(--bottom) - 130px);max-height:calc(100dvh - var(--top) - var(--bottom) - 130px);box-shadow:0 0 0 5px #ffd9a0,0 0 0 9px var(--ink),0 0 50px 12px #ffb86099}
+#card.quiet::backdrop{background:#1d1a3326}
+#stage.reading #ui{visibility:hidden}
