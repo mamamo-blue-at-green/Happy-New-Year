@@ -33,10 +33,11 @@ function buildGround(){seed=7;ground=document.createElement('canvas');ground.wid
  for(let i=0;i<14;i++)disc(c,rnd()*W|0,h+rnd()*(H-h)|0,14+rnd()*16|0,7,i%2?'#d8f0a81c':'#2e5a5a18');
  R(c,0,h,W,3,'#5f8a66');
  path(c);
- const put=(n,x,y)=>img[n].naturalWidth&&c.drawImage(img[n],Math.round(x),Math.round(y));
  const avoid=(x,y)=>Object.keys(P).some(k=>Math.hypot(x-X(k),y-Y(k))<46);
- for(let i=0;i<34;i++){const x=rnd()*(W-16),y=h+6+rnd()*(H-h-20);if(avoid(x+8,y+8))continue;const n=['flower_white','flower_pink','pebbles','flower_white','flower_pink','mushroom_red'][rnd()*6|0];put(n,x,y)}
- put('stump',W*.04,H*.62);put('rock',W*.88,H*.64);put('bush',W*.01,H*.52);put('bush',W*.86,H*.3);put('bush',W*.44,H*.46);
+ // small soft flowers, drawn in the same style as everything else
+ for(let i=0;i<46;i++){const x=rnd()*W|0,y=h+8+rnd()*(H-h-12)|0;if(avoid(x,y))continue;
+  const col=['#f4b4c8','#d9c4f0','#fff0d8','#ffd9a0'][i%4];
+  R(c,x,y+1,1,3,'#5f9a5c');R(c,x-1,y,3,1,col);R(c,x,y-1,1,3,col);R(c,x,y,1,1,'#ffd479')}
  // pond
  const px=W*.76|0,py=H*.78|0;disc(c,px,py,37,22,'#8a7a55');disc(c,px,py,35,20,'#d8c296');disc(c,px,py,32,18,'#5f7fc0');disc(c,px,py+2,27,13,'#5271b4');
  for(const[dx,dy]of[[-16,6],[14,-6],[8,9]]){disc(c,px+dx,py+dy,5,2,'#6fa46a');R(c,px+dx,py+dy,4,1,'#5f7fc0');if(dx<10){R(c,px+dx-2,py+dy-2,3,2,'#f4b4c8')}}

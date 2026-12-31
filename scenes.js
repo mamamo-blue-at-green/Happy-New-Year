@@ -175,13 +175,14 @@ const SCENES = {
     }, 'Open the mailbox');
     return t => {
       sky(H*.66); starfield(H*.5, t); clouds(H*.4, t);
-      skyShow(2, .1, .9, .24, .34, .65);
+      moon(W*.85, H*.23, '#252458'); skyShow(2, .1, .9, .24, .34, .65);
       ridge(H*.6, 24, .031, '#322f66', H); town(H*.63, t); ridge(H*.67, 8, .052, '#2a3358', H);
       meadow(H*.66);
       const k = openedAt ? ease((now-openedAt)/.45) : 0, k2 = openedAt ? ease((now-openedAt-.35)/.7) : 0;
       pine(g, W*.07|0, H*.72|0, 40, sway(t,1)); pine(g, W*.95|0, H*.7|0, 34, sway(t,3)); pine(g, W*.84|0, H*.68|0, 24, sway(t,2));
       cottage(g, W*.2|0, H*.66|0); glow(W*.2-9, H*.66-6, 12, 1, '#ffb860'); glow(W*.2+12, H*.66-6, 12, 1, '#ffb860');
       lights(0, H*.6, W*.5, H*.6, 12, t); lights(W*.5, H*.6, W, H*.58, 12, t);
+      mailboxYard(t, cx, cy);
       // post and box
       R(g,cx-6,cy+20,12,H*.22|0,K); R(g,cx-4,cy+20,8,H*.22|0,'#a8754f'); R(g,cx-4,cy+20,3,H*.22|0,'#c08c62');
       disc(g,cx,cy-8,40,22,K); R(g,cx-40,cy-8,80,32,K); disc(g,cx,cy-8,38,20,'#8fa8d8'); R(g,cx-38,cy-8,76,30,'#8fa8d8');
@@ -194,6 +195,8 @@ const SCENES = {
       g.save(); g.translate(cx+38, cy+2); g.rotate(a); R(g,0,-2,28,4,K); R(g,18,2,12,11,'#e86f8f'); g.restore();
       disc(g,cx+38,cy+2,3,3,K);
       for (let i = 0; i < 20; i++) tulip(g, (i*31+8)%W, cy + H*.22 + (i*17)%34, TULIPS[i%5], sway(t,i), 1+(i%2));
+      gardenLantern(cx-52, cy+H*.21, t); gardenLantern(cx+52, cy+H*.21, t+2);
+      gift(cx-16, cy+H*.22+8, 14, 11, '#c6a3e8'); gift(cx+15, cy+H*.22+10, 11, 9, '#8fd8e8');
       fireflies(t, 16, H*.35); glow(cx, cy, 55, k*.8, '#ffcf8a');
       if (k2 > 0) {
         const ey = cy + 4 - k2*66 + (calm ? 0 : Math.sin(t*2.5)*2);
@@ -206,8 +209,8 @@ const SCENES = {
   garden() {
     S.garden = 1; save();
     back(); heading('Things I Appreciate About You', 'Tap a tulip.', true);
-    const top = px(150), gap = (H - top - px(14)) / 4;
-    const places = CONTENT.garden.map((m, i) => ({ x: W*(i%2 ? .73 : .27), y: top + gap*(i>>1) + gap*.46, open: S.flowers.includes(i) ? 1 : 0, since: -9 }));
+    const top = px(150), gap = (H - top - px(14)) / 4.3;
+    const places = CONTENT.garden.map((m, i) => ({ x: W*(i%2 ? .73 : .27), y: top + gap*(i>>1) + gap*(.4 + (i%2)*.3), open: S.flowers.includes(i) ? 1 : 0, since: -9 }));
     const done = () => { if (S.flowers.length == 8) ui.querySelector('.head p').textContent = 'Your garden is in full bloom.'; };
     done();
     places.forEach((p, i) => {
@@ -230,17 +233,18 @@ const SCENES = {
       sky(top-px(16)); starfield(top-px(30), t, .6); skyShow(3, .06, .94, .04, .12, .4);
       for (let x = 3; x < W; x += 16) R(g,x,top-px(34),5,px(30)|0,'#b7aed0'); R(g,0,top-px(26),W,3,'#938ab0');
       lights(0, top-px(34), W*.5, top-px(34), 7, t); lights(W*.5, top-px(34), W, top-px(34), 7, t);
-      fireflies(t, 16, top);
+      gardenGround(t, top, places);
       places.forEach((p, i) => {
-        glow(p.x, p.y-10, 26, .25, '#ffd9a0');
-        disc(g, p.x|0, p.y+2, 30, 7, '#7d5646'); disc(g, p.x|0, p.y, 27, 5, '#946a54');
+        flowerBed(p.x|0, p.y, i);
         if (p.open < 1 && S.flowers.includes(i)) p.open = Math.min(1, p.open + .03);
         const pop = now - p.since < .5 && !calm ? Math.sin((now-p.since)*6.28) * .7 : 0;
-        if (p.open > .5) glow(p.x, p.y-16, 20, .5, TULIPS[i]);
-        tulip(g, p.x|0, p.y, TULIPS[i], sway(t,i), 2 + pop, p.open);
+        if (p.open > .5) glow(p.x, p.y-16, 26, .7, TULIPS[i]);
         tulip(g, p.x-17, p.y+1, TULIPS[i], sway(t,i+2), 1, p.open);
-        tulip(g, p.x+17, p.y+1, TULIPS[i], sway(t,i+4), 1, p.open);
+        tulip(g, p.x+18, p.y, TULIPS[i], sway(t,i+4), 1, p.open);
+        tulip(g, p.x|0, p.y+2, TULIPS[i], sway(t,i), 2 + pop, p.open);
       });
+      for (let n = 0; n < 4; n++) gardenLantern(W/2 + (n%2 ? 11 : -11), top + gap*(n + .55), t + n);
+      fireflies(t, 16, top);
       if (S.flowers.length == 8) for (let i = 0; i < 5; i++) butterfly(W/2 + Math.sin(t*.5+i*1.7)*W*.4|0, H*.55 + Math.cos(t*.8+i*2.3)*H*.3|0, t+i, TULIPS[(i+4)%8]);
       petalsFall(t, 10); drawParts();
     };
@@ -254,7 +258,8 @@ const SCENES = {
     const angles = [0, 1.15, 2.2, 4.083, 5.133, 6.283];
     const points = angles.slice(0,5).map(curve);
     const drawn = [0,1,2,3,4].map(i => S.stars.includes(i) ? 1 : 0);
-    const done = () => { if (S.stars.length == 5) { say('All five stars are shining.'); burst(cx, cy, 60, 2.2, [CREAM,'#ff8fb4','#ffd36e'], 0); } };
+    const done = () => { if (S.stars.length == 5) { ui.querySelector('.head p').textContent = 'All five stars are shining.'; burst(cx, cy, 60, 2.2, [CREAM,'#ff8fb4','#ffd36e'], 0); } };
+    if (S.stars.length == 5) ui.querySelector('.head p').textContent = 'All five stars are shining.';
     points.forEach(([x,y], i) => {
       const m = CONTENT.night[i];
       const b = spot(x, y+px(18), 112, 100, `<span class="label">${m.title}</span>`, () => {
@@ -270,13 +275,8 @@ const SCENES = {
     });
     return t => {
       R(g,0,0,W,H,'#23204a'); for (let i = 0; i < 5; i++) { g.globalAlpha = .08; disc(g,(i*67)%W,H*(.2+.14*i)|0,70,26,i%2?'#8f79b8':'#5f7fc0'); } g.globalAlpha = 1;
-      starfield(H, t, 1.4); skyShow(3.5, .1, .9, .78, .84, .4);
-      disc(g, W*.86, H*.9-60|0, 8, 8, '#fbeec0'); disc(g, (W*.86|0)+4, (H*.9|0)-62, 7, 7, '#23204a');
-      ridge(H*.95, 28, .028, '#1d2a42', H);
-      cottage(g, W*.22|0, H*.93|0); g.globalAlpha = .55; R(g, 0, H*.93-36, W*.45, 41, '#1d2a42'); g.globalAlpha = 1;
-      glow(W*.22-9, H*.93-6, 12, 1.2, '#ffb860'); glow(W*.22+12, H*.93-6, 12, 1.2, '#ffb860');
-      for (let i = 0; i < 24; i++) tulip(g, (i*29)%W, H - 2 - (i*7)%9, ['#8f79b8','#a9799f','#7d86bd'][i%3], sway(t,i));
-      lights(0, H*.9, W, H*.89, 9, t); fireflies(t, 12, H*.82);
+      milkyWay(); starfield(H, t, 1.4); skyShow(3.5, .1, .9, .74, .79, .4);
+      stargazingSpot(t); fireflies(t, 12, H*.8);
       drawn.forEach((v, i) => {
         if (!S.stars.includes(i)) return;
         drawn[i] = calm ? 1 : Math.min(1, v + .018);
@@ -295,12 +295,10 @@ const SCENES = {
   },
 
   midnight() {
-    let shown = false;
-    const readFinal = () => { shown = true; read('Here’s to 2027', CONTENT.final, () => go('ending'), true); };
+    const readFinal = () => { read('Here’s to 2027', CONTENT.final, () => go('ending'), true); };
     back(); el('div', 'center top light', '<h3 class="fade">Here’s to 2027</h3>').style.marginTop = '56px';
     button('btn fade', 'Open the letter', readFinal, el('div', 'center low', ''));
     for (let i = 0; i < 16; i++) later(() => firework(W*(.1+.8*((i*.37)%1)), H*(.23+.2*((i*.61)%1)), 1), 1900 + i*240);
-    later(() => { if (!shown) readFinal(); }, 7000);
     return t => {
       if (quietNow()) return lanternNight(t);
       const minute = calm ? 60 : 55 + 5*ease(age()/2.2);
@@ -340,6 +338,88 @@ function lanternNight(t) {
   glow(W/2, H*.55, 150, .7, '#ffb860');
   meadow(H*.9, '#2a3f4a', '#233640');
   paperLanterns(t*.45, 16); fireflies(t, 14, H*.6);
+}
+
+// ---- garden scenery ----
+const gardenPathX = y => W/2 + Math.sin(y*.045)*9;
+function gardenGround(t, top, places) {
+  const stone = (x, y, rx) => { disc(g, x|0, y+1|0, rx, 3, '#1f3b36'); disc(g, x|0, y|0, rx, 3, '#8d8aa8'); R(g, x-rx+2, y-2, rx, 1, '#b5b2cc'); };
+  // soft patches so the lawn is not one flat colour
+  for (let n = 0; n < 14; n++) disc(g, (n*71)%W, top + (n*53)%Math.max(1, H-top)|0, 24, 9, n%2 ? '#315a4c' : '#284b44');
+  // stepping stones wind from the gate, with a short branch to every bed
+  for (let y = top - px(8), n = 0; y < H + 6; y += 9, n++) stone(gardenPathX(y) + (n%2 ? 2 : -2), y, 8 - n%3);
+  for (const p of places) for (let k = 1; k < 3; k++) stone(p.x + (gardenPathX(p.y) - p.x)*(.38 + k*.2), p.y+3, 3);
+  for (let n = 0; n < 60; n++) {
+    const x = (n*67)%W, y = top + (n*41)%Math.max(1, H-top) | 0;
+    if (Math.abs(x - gardenPathX(y)) < 16) continue;
+    R(g, x+sway(t, n), y-2, 1, 3, '#5f9a6c');
+    if (n%3 == 0) { R(g, x-1, y-3, 3, 1, '#d9c4f0'); R(g, x, y-4, 1, 3, '#d9c4f0'); R(g, x, y-3, 1, 1, '#ffd479'); }
+  }
+  // flower arch over the gate
+  const gx = gardenPathX(top) | 0, gy = top - px(12) | 0;
+  for (let a = 0; a <= 3.15; a += .09) {
+    const x = gx - Math.cos(a)*17, y = gy - Math.sin(a)*17;
+    R(g, x-2, y-2, 4, 4, '#3f6b50'); if ((a*11|0)%2) R(g, x-1, y-1, 2, 2, TULIPS[(a*11|0)%5]);
+  }
+  R(g, gx-19, gy, 4, 14, '#b7aed0'); R(g, gx+16, gy, 4, 14, '#b7aed0');
+}
+function flowerBed(x, y, i) {
+  disc(g, x, y+4|0, 31, 8, '#1f3b36');
+  disc(g, x, y+1|0, 27, 7, '#6e4a44'); disc(g, x, y|0, 24, 5, '#8c6252');
+  for (let n = 0; n < 14; n++) {
+    const a = n*.449 + i, sx = x + Math.cos(a)*28, sy = y+2 + Math.sin(a)*8;
+    disc(g, sx|0, sy|0, 3, 2, n%2 ? '#8d8aa8' : '#a7a4c0');
+  }
+}
+function gardenLantern(x, y, t) {
+  glow(x, y-14, 24, calm ? .9 : .8 + .15*Math.sin(t*3), '#ffc870');
+  disc(g, x|0, y+1|0, 5, 2, '#1f3b36'); R(g, x-1, y-12, 2, 13, K);
+  R(g, x-3, y-19, 7, 8, K); R(g, x-2, y-18, 5, 6, '#ffe39a'); R(g, x-2, y-20, 5, 1, '#cc7c90');
+}
+
+// ---- mailbox and stargazing scenery ----
+function gift(x, y, w, h, col) {
+  R(g, x-w/2-1, y-h-1, w+2, h+2, K); R(g, x-w/2, y-h, w, h, col);
+  R(g, x-1, y-h, 3, h, CREAM); R(g, x-w/2, y-h+3, w, 2, CREAM);
+  R(g, x-4, y-h-3, 3, 2, '#e86f8f'); R(g, x+2, y-h-3, 3, 2, '#e86f8f'); R(g, x-1, y-h-2, 3, 2, '#e86f8f');
+}
+function mailboxYard(t, cx, cy) {
+  const fy = cy + H*.15 | 0;
+  for (let x = 2; x < W; x += 14) { R(g, x, fy-12, 5, 22, '#8f88ad'); R(g, x+1, fy-14, 3, 2, '#8f88ad'); R(g, x, fy-12, 1, 22, '#b7b0d0'); }
+  R(g, 0, fy-6, W, 3, '#7a7399'); R(g, 0, fy+4, W, 3, '#7a7399');
+  lights(0, fy-13, W*.5, fy-13, 5, t); lights(W*.5, fy-13, W, fy-13, 5, t);
+  // stepping stones up to the post, getting bigger as they come closer
+  for (let y = cy + H*.24, n = 0; y < H + 8; y += 9 + n, n++) {
+    const x = cx + Math.sin(n*1.3)*10, rx = 9 + n*2;
+    disc(g, x|0, y+2|0, rx, 3 + (n>>1), '#1f3b36'); disc(g, x|0, y|0, rx, 3 + (n>>1), '#8d8aa8'); R(g, x-rx+3, y-2-(n>>1), rx, 1, '#b5b2cc');
+  }
+}
+function milkyWay() {
+  for (let n = 0; n < 9; n++) glow(W*n/8, H*(.62 - n*.055), 38, .4, '#8f79b8');
+  g.globalAlpha = .6;
+  for (let n = 0; n < 140; n++) R(g, (n*37)%W, H*(.62 - ((n*37)%W)/W*.44) + (n*29)%34 - 17, 1, 1, n%5 ? '#b9aee0' : CREAM);
+  g.globalAlpha = 1;
+}
+function stargazingSpot(t) {
+  const shore = H*.84 | 0;
+  moon(W*.88, shore-17, '#23204a');
+  ridge(shore-4, 22, .03, '#1d2a48', H); town(shore, t);
+  // lake with shimmering reflections
+  R(g, 0, shore+2, W, H-shore, '#1f2f5c');
+  for (let n = 0; n < 34; n++) {
+    const x = (n*47 + (calm ? 0 : t*(2 + n%3)))%W, y = shore + 4 + (n*13)%Math.max(1, H-shore-6);
+    R(g, x|0, y|0, 2 + n%4, 1, n%4 ? '#4d68a8' : '#ffd98a');
+  }
+  // the hill, with a blanket, two warm mugs, a lantern and a telescope
+  const hy = H*.92 | 0;
+  disc(g, W*.24|0, hy+26, 82, 34, '#20403c'); disc(g, W*.24|0, hy+28, 78, 32, '#2a5048');
+  R(g, 18, hy-1, 46, 12, K); R(g, 19, hy, 44, 10, '#e9a0b8'); for (let x = 19; x < 62; x += 9) R(g, x, hy, 4, 10, CREAM);
+  for (const x of [28, 40]) { R(g, x-1, hy-1, 8, 8, K); R(g, x, hy, 6, 6, '#c6a3e8'); R(g, x+1, hy+1, 4, 1, '#8c6252');
+    if (!calm) for (let n = 0; n < 3; n++) { const f = (t*.6 + n/3 + x)%1; g.globalAlpha = .6*(1-f); R(g, x+3+Math.sin(f*7)*2, hy-2-f*11, 1, 2, CREAM); g.globalAlpha = 1; } }
+  gardenLantern(72, hy+8, t);
+  const tx = 92, ty = hy - 8;
+  R(g, tx, ty, 2, 16, '#b7b0d0'); R(g, tx-5, ty+8, 2, 9, '#b7b0d0'); R(g, tx+5, ty+8, 2, 9, '#b7b0d0');
+  for (let n = 0; n < 16; n++) { R(g, tx-7+n, ty+3-(n*.6|0), 3, 5, K); R(g, tx-6+n, ty+4-(n*.6|0), 1, 3, n > 11 ? '#ffd479' : '#d9b56c'); }
 }
 
 // ---- size and animation ----

@@ -22,11 +22,15 @@ const mix = (a, b, k) => {
   const n = s => [1,3,5].map(i => parseInt(s.substr(i, 2), 16)), x = n(a), y = n(b);
   return `rgb(${x.map((v, i) => v + (y[i] - v) * k | 0)})`;
 };
+// a soft light that fades to nothing at the edge (col is a #rrggbb colour)
 function glow(x, y, r, a, col) {
   if (a <= 0) return;
+  const R2 = r * 1.15, soft = g.createRadialGradient(x, y, 0, x, y, R2);
+  const hex = k => col + Math.round(Math.min(1, a*k) * 255).toString(16).padStart(2, '0');
+  soft.addColorStop(0, hex(.34)); soft.addColorStop(.45, hex(.15)); soft.addColorStop(1, col + '00');
   g.globalCompositeOperation = 'lighter';
-  for (let i = 3; i; i--) { g.globalAlpha = Math.min(1, a * .11); disc(g, x|0, y|0, r*i/3|0, r*i/3|0, col); }
-  g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+  g.fillStyle = soft; g.fillRect(x - R2, y - R2, R2*2, R2*2);
+  g.globalCompositeOperation = 'source-over';
 }
 
 // ---- particles and fireworks ----
